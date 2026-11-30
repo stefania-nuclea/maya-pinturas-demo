@@ -11,7 +11,7 @@
 /* ---------- Hero (hereda .hero del Inicio; aquí el titular es de una sola línea) ---------- */
 .hero--cat .hero__foto img { object-position: 50% 52%; }
 /* las etiquetas de las cubetas son muy cargadas: más sombra abajo para leer la bajada */
-@media (min-width: 861px) { .hero--cat::after { background: linear-gradient(to bottom, rgba(26,23,20,.45) 0%, rgba(26,23,20,0) 22%, rgba(26,23,20,.05) 40%, rgba(26,23,20,.82) 100%); } }
+.hero--cat::after { background: linear-gradient(to bottom, rgba(26,23,20,.45) 0%, rgba(26,23,20,0) 22%, rgba(26,23,20,.05) 40%, rgba(26,23,20,.82) 100%); }
 .hero--cat .hero__bajada { bottom: calc(clamp(64px, 14.2vw, 250px) * .82); }
 
 /* ---------- Botón "Mi pedido" en la navbar ---------- */
@@ -259,8 +259,10 @@ body.con-vista { overflow: hidden; }
   .cat__buscar input { width: 100%; min-width: 0; }
   .cat__grilla { grid-template-columns: repeat(2, 1fr); }
   .hero--cat .hero__titulo { font-size: 23vw; }
-  .hero--cat .hero__titulo { top: calc(50% - 9.9vw + 26px); }
-  .hero--cat .hero__bajada { bottom: calc(50% + 9.9vw - 14px); }
+  .hero--cat .hero__bajada { bottom: calc(5vh + env(safe-area-inset-bottom, 0px) + 23vw * .9); }
+}
+@media (max-width: 600px) {
+  .hero--cat .hero__bajada { bottom: calc(11vh + env(safe-area-inset-bottom, 0px) + 23vw * .9); }
 }
 @media (max-width: 520px) {
   .cat__grilla { gap: 16px 8px; }
