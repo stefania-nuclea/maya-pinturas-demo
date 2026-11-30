@@ -115,10 +115,9 @@
   [{ id: 'todos', nombre: 'Todos' }].concat(Object.keys(FAMILIAS).map(function (k) {
     return { id: k, nombre: FAMILIAS[k].nombre.replace('Esmaltes ', '') };
   })).forEach(function (f) {
-    var n = f.id === 'todos' ? PRODUCTOS.length : PRODUCTOS.filter(function (p) { return p.familia === f.id; }).length;
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'cat__filtro'; b.setAttribute('role', 'tab'); b.dataset.familia = f.id;
-    b.innerHTML = f.nombre + '<sup>' + n + '</sup>';
+    b.textContent = f.nombre;
     b.addEventListener('click', function () { estado.familia = f.id; actualizarURL(); pintar(); });
     elFam.appendChild(b);
   });
