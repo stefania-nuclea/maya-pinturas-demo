@@ -28,11 +28,8 @@
     a.addEventListener('click', function (e) { e.preventDefault(); toast('Esta sección llega en la siguiente fase del prototipo.'); });
   });
 
-  /* ---------- Menú: transparente sobre el hero, sólido después ---------- */
-  var nav = $('#nav'), burger = $('#burger'), hero = $('#catHero');
-  function navEstado() { nav.classList.toggle('is-solida', window.scrollY > hero.offsetHeight - nav.offsetHeight - 10); }
-  window.addEventListener('scroll', navEstado, { passive: true });
-  navEstado();
+  /* ---------- Menú (en esta página siempre sólido) ---------- */
+  var nav = $('#nav'), burger = $('#burger');
   burger.addEventListener('click', function () {
     var abierto = nav.classList.toggle('menu-abierto');
     burger.setAttribute('aria-expanded', abierto);

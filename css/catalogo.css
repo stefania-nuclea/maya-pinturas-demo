@@ -8,11 +8,25 @@
 
 .pag-catalogo { background: var(--blanco); }
 
-/* ---------- Hero (hereda .hero del Inicio; aquí el titular es de una sola línea) ---------- */
-.hero--cat .hero__foto img { object-position: 50% 52%; }
-/* las etiquetas de las cubetas son muy cargadas: más sombra abajo para leer la bajada */
-.hero--cat::after { background: linear-gradient(to bottom, rgba(26,23,20,.45) 0%, rgba(26,23,20,0) 22%, rgba(26,23,20,.05) 40%, rgba(26,23,20,.82) 100%); }
-.hero--cat .hero__bajada { bottom: calc(clamp(64px, 14.2vw, 250px) * .92); } /* aire para la tilde de la Á */
+/* ---------- Portada: banda chica y simple (texto a la izq., tres cubetas a la der.) ---------- */
+.portada { background: #EFECE6; padding: calc(var(--nav-h) + clamp(40px, 5vw, 72px)) 0 clamp(36px, 4vw, 56px); }
+.portada__wrap {
+  max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter);
+  display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px;
+}
+.portada__migas { display: flex; gap: 8px; margin-bottom: 18px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: rgba(26, 23, 20, .7); }
+.portada__migas a { text-decoration: none; }
+.portada__migas a:hover { color: var(--cafe); }
+.portada__migas [aria-current] { color: var(--tinta); font-weight: 500; }
+.portada__titulo {
+  margin: 0 0 14px; font-family: var(--f-titulo); font-weight: 500;
+  font-size: clamp(44px, 5vw, 76px); line-height: 1; letter-spacing: -.035em;
+}
+.portada__lead { margin: 0; max-width: 26em; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; }
+.portada__cubetas { display: flex; justify-content: center; align-items: flex-end; height: clamp(180px, 20vw, 280px); }
+.portada__cubetas img { height: 100%; width: auto; mix-blend-mode: multiply; }
+.portada__cubetas img + img { margin-left: -6%; }
+.portada__cubetas img:nth-child(2) { height: 108%; position: relative; z-index: 1; }
 
 /* ---------- Botón "Mi pedido" en la navbar ---------- */
 .nav__pedido {
@@ -279,11 +293,12 @@ body.con-vista { overflow: hidden; }
   .cat__buscar { flex: 1; min-width: 0; }
   .cat__buscar input { width: 100%; min-width: 0; }
   .cat__grilla { grid-template-columns: repeat(2, 1fr); }
-  .hero--cat .hero__titulo { font-size: 23vw; }
-  .hero--cat .hero__bajada { bottom: calc(5vh + env(safe-area-inset-bottom, 0px) + 23vw * 1.12); }
+  .portada__wrap { grid-template-columns: 1fr; gap: 28px; }
+  .portada__cubetas { height: auto; max-width: 420px; }
+  .portada__cubetas img { height: auto; width: 36%; min-width: 0; }
+  .portada__cubetas img:nth-child(2) { height: auto; width: 38%; }
 }
 @media (max-width: 600px) {
-  .hero--cat .hero__bajada { bottom: calc(11vh + env(safe-area-inset-bottom, 0px) + 23vw * 1.12); }
 }
 @media (max-width: 520px) {
   .cat__grilla { gap: 16px 8px; }

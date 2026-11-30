@@ -9,15 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Asap:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=202611301920">
-  <link rel="stylesheet" href="css/catalogo.css?v=202611301920">
+  <link rel="stylesheet" href="css/styles.css?v=202611302000">
+  <link rel="stylesheet" href="css/catalogo.css?v=202611302000">
 </head>
 <body class="pag-catalogo">
 
 <a class="skip" href="#productos">Saltar a los productos</a>
 
 <!-- ============ NAVBAR FIJA (misma que el Inicio + botón de pedido) ============ -->
-<header class="nav" id="nav">
+<header class="nav is-solida" id="nav">
   <a class="nav__logo" href="index.html" aria-label="MAYA Pinturas, ir al inicio">
     <img class="nav__logo-claro" src="assets/svg/logo-claro.svg" alt="MAYA Pinturas">
     <img class="nav__logo-oscuro" src="assets/svg/logo-oscuro.svg" alt="" aria-hidden="true">
@@ -43,11 +43,20 @@
 
 <main>
 
-<!-- ============ HERO: foto a sangre y titular enorme (igual que el Inicio) ============ -->
-<section class="hero hero--cat" id="catHero" aria-label="Catálogo">
-  <figure class="hero__foto"><img src="assets/img/catalogo-hero.jpg" alt="Anaquel con cubetas MAYA de MAYAVIN, CONTRATO, IMPERMAYA, SUPER MAYA 2000 y RESIDENCIAL"></figure>
-  <p class="hero__bajada">16 productos · 3 familias<span> · </span><br class="sm-only">Hechos en México</p>
-  <h1 class="hero__titulo" data-split aria-label="Catálogo"><span class="hero__linea">Catálogo</span></h1>
+<!-- ============ PORTADA: banda simple y chica (refs. Alpine, Sonos, Outstock) ============ -->
+<section class="portada" id="catHero" aria-labelledby="catTitulo">
+  <div class="portada__wrap">
+    <div class="portada__texto">
+      <nav class="portada__migas" aria-label="Estás en"><a href="index.html">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Catálogo</span></nav>
+      <h1 class="portada__titulo" id="catTitulo">Catálogo<span class="punto">.</span></h1>
+      <p class="portada__lead">16 productos en 3 familias, hechos en México. Arma tu pedido y cotízalo al mayoreo por WhatsApp.</p>
+    </div>
+    <div class="portada__cubetas" aria-hidden="true">
+      <img src="assets/img/cat/01-frontal.jpg" alt="">
+      <img src="assets/img/cat/12-frontal.jpg" alt="">
+      <img src="assets/img/cat/16-frontal.jpg" alt="">
+    </div>
+  </div>
 </section>
 
 <!-- ============ GRILLA: filtros, buscador y cards agrupadas por familia ============ -->
@@ -175,8 +184,8 @@
 <!-- Avisos solo para lectores de pantalla (sin barra visible, pedido de Stefy) -->
 <div class="sr-only" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/productos.js?v=202611301920"></script>
+<script src="js/productos.js?v=202611302000"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/catalogo.js?v=202611301920"></script>
+<script src="js/catalogo.js?v=202611302000"></script>
 </body>
 </html>
