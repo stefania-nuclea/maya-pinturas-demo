@@ -191,8 +191,9 @@
 }
 .vista__cerrar:hover { border-color: var(--tinta); }
 .vista__galeria { background: #EFECE6; display: flex; flex-direction: column; justify-content: center; padding: 20px; gap: 12px; }
-.vista__img { position: relative; display: grid; place-items: center; height: min(46vh, 400px); }
-.vista__img img { width: 78%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.vista__img { position: relative; display: flex; align-items: center; justify-content: center; height: min(46vh, 400px); flex: none; overflow: hidden; }
+/* max-height en vez de height: 100% (Safari no lo resolvía y la foto se agrandaba sobre las miniaturas) */
+.vista__img img { display: block; width: auto; height: auto; max-width: 78%; max-height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 /* Flechas sutiles para pasar las fotos */
 .vista__flecha {
   position: absolute; top: 50%; translate: 0 -50%; z-index: 1;
@@ -204,7 +205,7 @@
 .vista__flecha--ant { left: 0; }
 .vista__flecha--sig { right: 0; }
 .vista__flecha:hover, .vista__flecha:focus-visible { opacity: 1; background: var(--blanco); }
-.vista__miniaturas { display: flex; justify-content: center; gap: 10px; }
+.vista__miniaturas { position: relative; z-index: 1; display: flex; justify-content: center; gap: 10px; flex: none; }
 .vista__miniaturas button {
   width: 54px; height: 60px; padding: 4px; border: 1px solid transparent; background: rgba(255, 255, 255, .5); cursor: pointer;
 }
