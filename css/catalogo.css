@@ -119,7 +119,7 @@
    En el pedido, toda la card se pinta de amarillo Sol. */
 .cprod {
   display: flex; flex-direction: column; gap: 12px;
-  padding: 10px 10px 14px; border-radius: 4px;
+  padding: 12px 14px 16px; border-radius: 4px;
   transition: background-color .35s var(--ease);
   animation: aparecerCard .5s var(--ease) both;
 }
@@ -138,7 +138,7 @@
 .cprod__fam { font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--cafe); }
 .cprod__nombre {
   font-family: var(--f-titulo); font-weight: 700; font-stretch: 90%;
-  font-size: 19px; line-height: 1.1; letter-spacing: .01em; text-transform: uppercase;
+  font-size: 19px; line-height: 1.25; letter-spacing: .01em; text-transform: uppercase;
 }
 .cprod__sub { font-size: 14px; line-height: 1.35; color: rgba(26, 23, 20, .7); }
 .cprod__abrir:focus-visible { outline: 2px solid var(--sol); outline-offset: 6px; }
@@ -228,7 +228,7 @@ body.con-vista { overflow: hidden; }
 .pedido__lista { list-style: none; margin: 0; padding: 0 28px; flex: 1; overflow: auto; }
 .pedido__item { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--linea); }
 .pedido__item img { width: 64px; height: 72px; object-fit: contain; background: #EFECE6; mix-blend-mode: multiply; }
-.pedido__nombre { margin: 0; font-family: var(--f-titulo); font-weight: 700; font-stretch: 90%; font-size: 16px; text-transform: uppercase; line-height: 1.15; }
+.pedido__nombre { margin: 0; font-family: var(--f-titulo); font-weight: 700; font-stretch: 90%; font-size: 16px; text-transform: uppercase; line-height: 1.3; }
 .pedido__fam { margin: 2px 0 8px; font-size: 13px; color: rgba(26, 23, 20, .7); }
 .pedido__quitar { border: 0; background: none; padding: 4px 0; cursor: pointer; font-size: 13px; text-decoration: underline; color: var(--tinta); }
 .pedido__quitar:hover { color: var(--cafe); }
@@ -263,7 +263,7 @@ body.con-vista { overflow: hidden; }
 }
 @media (max-width: 520px) {
   .cat__grilla { gap: 16px 8px; }
-  .cprod { padding: 6px 6px 10px; }
+  .cprod { padding: 10px 10px 12px; }
   .cprod__nombre { font-size: 16px; }
   .cprod__sub { font-size: 13px; }
   .cat__usos-der { width: 100%; justify-content: space-between; }
