@@ -18,13 +18,21 @@
   margin: 0 0 14px; font-family: var(--f-titulo); font-weight: 500;
   font-size: clamp(44px, 5vw, 76px); line-height: 1; letter-spacing: -.035em;
 }
-.portada__lead { margin: 0; max-width: 22em; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; }
+.portada__lead { margin: 0; max-width: 22em; text-wrap: pretty; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; }
 /* 5 cubetas superpuestas, la del centro adelante y más grande; llegan hasta el borde derecho */
 .portada__cubetas { display: flex; align-items: flex-end; margin-right: calc(-1 * var(--gutter)); }
-.portada__cubetas img { position: relative; flex: none; width: 27%; height: auto; min-width: 0; mix-blend-mode: multiply; }
-.portada__cubetas img + img { margin-left: -12%; }
-.portada__cubetas img:nth-child(2), .portada__cubetas img:nth-child(4) { width: 30%; z-index: 1; }
-.portada__cubetas img:nth-child(3) { width: 33%; z-index: 2; }
+/* la cubeta entera (foto + sombra) se multiplica sobre el fondo: el blanco del mockup desaparece y se superponen limpias */
+.portada__cubeta { position: relative; flex: none; width: 27%; min-width: 0; mix-blend-mode: multiply; }
+.portada__cubeta img { display: block; width: 100%; height: auto; }
+/* sombra de apoyo bajo cada cubeta (la base queda al 92% de la foto) */
+.portada__cubeta::after {
+  content: ""; position: absolute; z-index: 1; left: 14%; right: 14%; top: 89%; height: 9%;
+  background: radial-gradient(ellipse at center, rgba(26, 23, 20, .5) 0%, rgba(26, 23, 20, .2) 42%, rgba(26, 23, 20, 0) 70%);
+  mix-blend-mode: multiply;
+}
+.portada__cubeta + .portada__cubeta { margin-left: -12%; }
+.portada__cubeta:nth-child(2), .portada__cubeta:nth-child(4) { width: 30%; z-index: 1; }
+.portada__cubeta:nth-child(3) { width: 33%; z-index: 2; }
 
 /* ---------- Botón "Mi pedido" en la navbar ---------- */
 .nav__pedido {
