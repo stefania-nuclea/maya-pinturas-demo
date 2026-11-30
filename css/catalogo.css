@@ -14,7 +14,7 @@
   max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter);
   display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px;
 }
-.portada__migas { display: flex; gap: 8px; margin-bottom: 18px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: rgba(26, 23, 20, .7); }
+.portada__migas { display: flex; gap: 8px; margin-bottom: 18px; font-size: 14px; color: rgba(26, 23, 20, .7); } /* migas en caja normal, como ruta de navegación */
 .portada__migas a { text-decoration: none; }
 .portada__migas a:hover { color: var(--cafe); }
 .portada__migas [aria-current] { color: var(--tinta); font-weight: 500; }
