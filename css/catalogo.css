@@ -12,21 +12,19 @@
 .portada { background: #EFECE6; padding: calc(var(--nav-h) + clamp(40px, 5vw, 72px)) 0 clamp(36px, 4vw, 56px); }
 .portada__wrap {
   max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter);
-  display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px;
+  display: grid; grid-template-columns: minmax(280px, .7fr) 1.6fr; align-items: center; gap: 32px;
 }
-.portada__migas { display: flex; gap: 8px; margin-bottom: 18px; font-size: 14px; color: rgba(26, 23, 20, .7); } /* migas en caja normal, como ruta de navegación */
-.portada__migas a { text-decoration: none; }
-.portada__migas a:hover { color: var(--cafe); }
-.portada__migas [aria-current] { color: var(--tinta); font-weight: 500; }
 .portada__titulo {
   margin: 0 0 14px; font-family: var(--f-titulo); font-weight: 500;
   font-size: clamp(44px, 5vw, 76px); line-height: 1; letter-spacing: -.035em;
 }
-.portada__lead { margin: 0; max-width: 26em; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; }
-.portada__cubetas { display: flex; justify-content: center; align-items: flex-end; height: clamp(180px, 20vw, 280px); }
-.portada__cubetas img { height: 100%; width: auto; mix-blend-mode: multiply; }
-.portada__cubetas img + img { margin-left: -6%; }
-.portada__cubetas img:nth-child(2) { height: 108%; position: relative; z-index: 1; }
+.portada__lead { margin: 0; max-width: 22em; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; }
+/* 5 cubetas superpuestas, la del centro adelante y más grande; llegan hasta el borde derecho */
+.portada__cubetas { display: flex; align-items: flex-end; margin-right: calc(-1 * var(--gutter)); }
+.portada__cubetas img { position: relative; flex: none; width: 27%; height: auto; min-width: 0; mix-blend-mode: multiply; }
+.portada__cubetas img + img { margin-left: -12%; }
+.portada__cubetas img:nth-child(2), .portada__cubetas img:nth-child(4) { width: 30%; z-index: 1; }
+.portada__cubetas img:nth-child(3) { width: 33%; z-index: 2; }
 
 /* ---------- Botón "Mi pedido" en la navbar ---------- */
 .nav__pedido {
@@ -294,9 +292,7 @@ body.con-vista { overflow: hidden; }
   .cat__buscar input { width: 100%; min-width: 0; }
   .cat__grilla { grid-template-columns: repeat(2, 1fr); }
   .portada__wrap { grid-template-columns: 1fr; gap: 28px; }
-  .portada__cubetas { height: auto; max-width: 420px; }
-  .portada__cubetas img { height: auto; width: 36%; min-width: 0; }
-  .portada__cubetas img:nth-child(2) { height: auto; width: 38%; }
+  .portada__cubetas { margin-right: 0; }
 }
 @media (max-width: 600px) {
 }
