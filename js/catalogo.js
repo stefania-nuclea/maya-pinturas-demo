@@ -21,8 +21,8 @@
   /* ---------- Toast y enlaces "próximamente" ---------- */
   var toastEl = $('#toast'), toastT;
   function toast(msg) {
-    toastEl.textContent = msg; toastEl.classList.add('visible');
-    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('visible'); }, 3200);
+    toastEl.textContent = msg; 
+    clearTimeout(toastT); toastT = setTimeout(function () {  }, 3200);
   }
   $$('[data-pronto]').forEach(function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); toast('Esta sección llega en la siguiente fase del prototipo.'); });
@@ -63,7 +63,7 @@
   $('#footerForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var tel = ($('#footerTel').value || '').trim();
-    if (tel.replace(/\D/g, '').length < 10) { toast('Escribe tu WhatsApp a 10 dígitos.'); return; }
+    if (tel.replace(/\D/g, '').length < 10) { var campo = $('#footerTel'); campo.setCustomValidity('Escribe tu WhatsApp a 10 dígitos.'); campo.reportValidity(); campo.addEventListener('input', function () { campo.setCustomValidity(''); }, { once: true }); return; }
     window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, quiero vender MAYA. Me interesa recibir precios de mayoreo. Mi WhatsApp es ' + tel + '.'), '_blank', 'noopener');
   });
 
