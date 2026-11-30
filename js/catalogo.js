@@ -268,14 +268,28 @@
     vImg.alt = 'Cubeta de 19 L de ' + nombreCompleto(p) + ', frente';
     abrirDialogo(vista, $('.vista__cerrar', vista), desde);
   }
-  vMinis.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b || !actual) return;
+  function mostrarFoto(b) {
     $$('button', vMinis).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
     vImg.src = 'assets/img/cat/' + actual.id + '-' + b.dataset.v + '.jpg';
     vImg.alt = 'Cubeta de 19 L de ' + nombreCompleto(actual) + ', ' + b.getAttribute('aria-label').toLowerCase();
+  }
+  // Flechas (y ← → del teclado): pasan a la foto anterior/siguiente, en bucle
+  function pasarFoto(dir) {
+    var bs = $$('button', vMinis), i = bs.indexOf($('[aria-pressed="true"]', vMinis));
+    mostrarFoto(bs[(i + dir + bs.length) % bs.length]);
+  }
+  vMinis.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (b && actual) mostrarFoto(b);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (abierto !== vista || e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowLeft') pasarFoto(-1);
+    if (e.key === 'ArrowRight') pasarFoto(1);
   });
   vista.addEventListener('click', function (e) {
     if (e.target.closest('[data-cerrar]')) { cerrarDialogo(); return; }
+    var flecha = e.target.closest('[data-foto]');
+    if (flecha) { pasarFoto(+flecha.dataset.foto); return; }
     var paso = e.target.closest('[data-paso]');
     if (paso) vCant.value = limpiaCant(+vCant.value + +paso.dataset.paso);
   });

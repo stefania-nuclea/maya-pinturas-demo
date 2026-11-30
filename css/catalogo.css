@@ -177,9 +177,10 @@
 .vista { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 24px; }
 .vista[hidden] { display: none; }
 .vista__fondo, .pedido__fondo { position: absolute; inset: 0; background: rgba(26, 23, 20, .55); animation: fundido .3s ease both; }
+/* Compacta: entra completa en la pantalla sin scroll (el scroll queda solo de respaldo) */
 .vista__panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-  position: relative; width: min(1040px, 100%); max-height: calc(100vh - 48px); overflow: auto;
-  display: grid; grid-template-columns: 1.05fr 1fr; background: var(--blanco);
+  position: relative; width: min(940px, 100%); max-height: calc(100vh - 48px); overflow: auto;
+  display: grid; grid-template-columns: 1fr 1fr; background: var(--blanco);
   animation: subirPanel .45s var(--ease) both;
 }
 @keyframes fundido { from { opacity: 0; } }
@@ -189,28 +190,40 @@
   border: 1px solid var(--linea); background: var(--blanco); cursor: pointer; font-size: 26px; line-height: 1;
 }
 .vista__cerrar:hover { border-color: var(--tinta); }
-.vista__galeria { background: #EFECE6; display: flex; flex-direction: column; padding: 28px; gap: 16px; }
-.vista__img { flex: 1; display: grid; place-items: center; min-height: 380px; }
-.vista__img img { width: 82%; max-height: 60vh; object-fit: contain; mix-blend-mode: multiply; }
+.vista__galeria { background: #EFECE6; display: flex; flex-direction: column; justify-content: center; padding: 20px; gap: 12px; }
+.vista__img { position: relative; display: grid; place-items: center; height: min(46vh, 400px); }
+.vista__img img { width: 78%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+/* Flechas sutiles para pasar las fotos */
+.vista__flecha {
+  position: absolute; top: 50%; translate: 0 -50%; z-index: 1;
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(26, 23, 20, .14);
+  background: rgba(255, 255, 255, .55); color: var(--tinta); cursor: pointer;
+  display: grid; place-items: center; opacity: .75; transition: opacity .25s, background-color .25s;
+}
+.vista__flecha svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vista__flecha--ant { left: 0; }
+.vista__flecha--sig { right: 0; }
+.vista__flecha:hover, .vista__flecha:focus-visible { opacity: 1; background: var(--blanco); }
 .vista__miniaturas { display: flex; justify-content: center; gap: 10px; }
 .vista__miniaturas button {
-  width: 64px; height: 70px; padding: 4px; border: 1px solid transparent; background: rgba(255, 255, 255, .5); cursor: pointer;
+  width: 54px; height: 60px; padding: 4px; border: 1px solid transparent; background: rgba(255, 255, 255, .5); cursor: pointer;
 }
 .vista__miniaturas button img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .vista__miniaturas button[aria-pressed="true"] { border-color: var(--tinta); }
-.vista__info { padding: clamp(32px, 4vw, 56px); display: flex; flex-direction: column; }
-.vista__nombre { margin: 0 0 6px; font-family: var(--f-titulo); font-weight: 600; font-size: clamp(32px, 3vw, 46px); line-height: 1.1; letter-spacing: -.02em; }
-.vista__sub { margin: 0 0 22px; font-size: 18px; }
-.vista__ben { list-style: none; margin: 0 0 22px; padding: 0; }
-.vista__ben li { padding: 10px 0; border-top: 1px solid var(--linea); font-size: 16px; }
+.vista__info { padding: 32px 36px 28px; display: flex; flex-direction: column; justify-content: center; }
+.vista__info .eyebrow { margin-bottom: 10px; }
+.vista__nombre { margin: 0 0 4px; font-family: var(--f-titulo); font-weight: 600; font-size: clamp(28px, 2.4vw, 36px); line-height: 1.1; letter-spacing: -.02em; }
+.vista__sub { margin: 0 0 16px; font-size: 17px; }
+.vista__ben { list-style: none; margin: 0 0 16px; padding: 0; }
+.vista__ben li { padding: 7px 0; border-top: 1px solid var(--linea); font-size: 15px; }
 .vista__ben li:last-child { border-bottom: 1px solid var(--linea); }
-.vista__datos { margin: 0 0 26px; display: grid; gap: 8px; font-size: 15px; }
+.vista__datos { margin: 0 0 18px; display: grid; gap: 6px; font-size: 15px; }
 .vista__datos div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
 .vista__datos dt { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--cafe); padding-top: 2px; }
 .vista__datos dd { margin: 0; }
 .vista__accion { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.vista__solo { align-self: flex-start; margin-top: 18px; font-size: 15px; }
-.vista__nota { margin: 14px 0 0; font-size: 13px; color: rgba(26, 23, 20, .68); }
+.vista__solo { align-self: flex-start; margin-top: 14px; font-size: 15px; }
+.vista__nota { margin: 10px 0 0; font-size: 13px; color: rgba(26, 23, 20, .68); }
 body.con-vista { overflow: hidden; }
 
 /* ---------- Pedido (panel lateral) ---------- */
@@ -248,7 +261,14 @@ body.con-vista { overflow: hidden; }
 }
 @media (max-width: 960px) {
   .vista__panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; grid-template-columns: 1fr; }
-  .vista__img { min-height: 260px; }
+  .vista__img { height: 25vh; }
+  .vista__galeria { padding: 14px 14px 12px; gap: 8px; }
+  .vista__miniaturas button { width: 44px; height: 48px; }
+  .vista__info { padding: 16px var(--gutter) 18px; }
+  .vista__sub { margin-bottom: 10px; }
+  .vista__ben { margin-bottom: 10px; }
+  .vista__ben li { padding: 5px 0; }
+  .vista__datos { margin-bottom: 14px; }
 }
 @media (max-width: 860px) {
   .pag-catalogo .nav__pedido { margin-left: auto; padding: 8px 10px; }
@@ -271,7 +291,7 @@ body.con-vista { overflow: hidden; }
   .cprod__sub { font-size: 13px; }
   .cat__usos-der { width: 100%; justify-content: space-between; }
   .vista { padding: 0; align-items: end; }
-  .vista__panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; max-height: 92vh; }
+  .vista__panel { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; max-height: 95vh; max-height: 95dvh; }
   .pedido__cab, .pedido__pie { padding-left: 20px; padding-right: 20px; }
   .pedido__lista { padding: 0 20px; }
 }
