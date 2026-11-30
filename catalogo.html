@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo · MAYA Pinturas</title>
+  <meta name="description" content="Catálogo de MAYA Pinturas: 16 productos en 3 familias (vinílicas y esmaltes de secado rápido y normal), en cubeta de 19 L. Cotiza al mayoreo por WhatsApp.">
+  <link rel="icon" href="assets/svg/isotipo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Asap:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=202611301240">
+  <link rel="stylesheet" href="css/catalogo.css?v=202611301240">
+</head>
+<body class="pag-catalogo">
+
+<a class="skip" href="#productos">Saltar a los productos</a>
+
+<!-- ============ NAVBAR FIJA (misma que el Inicio) ============ -->
+<header class="nav is-solida" id="nav">
+  <a class="nav__logo" href="index.html" aria-label="MAYA Pinturas, ir al inicio">
+    <img class="nav__logo-claro" src="assets/svg/logo-claro.svg" alt="MAYA Pinturas">
+    <img class="nav__logo-oscuro" src="assets/svg/logo-oscuro.svg" alt="" aria-hidden="true">
+  </a>
+  <nav class="nav__links" id="menu" aria-label="Principal">
+    <a href="index.html#familias">Productos</a>
+    <a href="catalogo.html" aria-current="page">Catálogo</a>
+    <a href="index.html#marca">Nosotros</a>
+    <a href="index.html#por-que">Distribuidores</a>
+    <a href="index.html#cotiza">Contacto</a>
+  </nav>
+  <a class="btn btn--sol nav__cta" href="index.html#cotiza">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
+    Cotiza por WhatsApp
+  </a>
+  <button class="nav__burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+</header>
+
+<main>
+
+<!-- ============ HERO: 3 cubetas 3D (una por familia) que se separan y dejan aparecer el texto (ref. Aesop) ============ -->
+<section class="cat-hero" id="catHero" aria-labelledby="catTitulo">
+  <canvas class="cat-hero__canvas" id="catCanvas" aria-hidden="true"></canvas>
+  <div class="cat-hero__fallback" aria-hidden="true">
+    <img src="assets/img/cat/01-frontal.jpg" alt="">
+    <img src="assets/img/cat/12-frontal.jpg" alt="">
+    <img src="assets/img/cat/16-frontal.jpg" alt="">
+  </div>
+  <div class="cat-hero__texto">
+    <p class="eyebrow">Vinílicas y esmaltes · Cubeta de 19 L</p>
+    <h1 class="cat-hero__titulo" id="catTitulo">Catálogo<span class="punto">.</span></h1>
+    <p class="cat-hero__lead">16 productos, 3 familias, hechos en México.</p>
+    <a class="btn btn--sol btn--grande" href="#productos" id="catVer">Ver productos <span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+
+<!-- ============ GRILLA: filtros, buscador y cards (ref. IKKARI) ============ -->
+<section class="cat" id="productos" aria-labelledby="catGrillaTit">
+  <div class="cat__wrap">
+    <h2 class="cat__titulo" id="catGrillaTit">Productos</h2>
+
+    <div class="cat__barra">
+      <div class="cat__familias" role="tablist" aria-label="Filtrar por familia" id="filtroFamilia"></div>
+      <div class="cat__herramientas">
+        <label class="cat__buscar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <span class="sr-only">Buscar producto</span>
+          <input type="search" id="buscar" placeholder="Buscar producto" autocomplete="off">
+        </label>
+        <button class="cat__orden" id="orden" type="button" aria-label="Cambiar orden">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16m0 0-3-3m3 3 3-3M16 20V4m0 0-3 3m3-3 3 3"/></svg>
+          <span id="ordenTxt">Por familia</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="cat__usos" aria-label="Filtrar por uso">
+      <div id="filtroUso"></div>
+      <span class="cat__nota">Usos provisorios</span>
+    </div>
+
+    <p class="sr-only" id="catVivo" aria-live="polite"></p>
+    <div class="cat__grilla" id="grilla"></div>
+    <p class="cat__vacio" id="vacio" hidden>No encontramos productos con esos filtros. <button type="button" id="limpiar">Ver todos</button></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ VISTA RÁPIDA DEL PRODUCTO ============ -->
+<div class="vista" id="vista" hidden>
+  <div class="vista__fondo" data-cerrar></div>
+  <div class="vista__panel" role="dialog" aria-modal="true" aria-labelledby="vistaNombre">
+    <button class="vista__cerrar" type="button" data-cerrar aria-label="Cerrar">×</button>
+    <div class="vista__galeria">
+      <div class="vista__img"><img id="vistaImg" src="assets/img/cat/01-frontal.jpg" alt="Cubeta de 19 L de MAYAVIN"></div>
+      <div class="vista__miniaturas" id="vistaMinis" role="group" aria-label="Vistas de la cubeta"></div>
+    </div>
+    <div class="vista__info">
+      <p class="eyebrow" id="vistaFamilia"></p>
+      <h2 class="vista__nombre" id="vistaNombre"></h2>
+      <p class="vista__sub" id="vistaSub"></p>
+      <ul class="vista__ben" id="vistaBen"></ul>
+      <dl class="vista__datos">
+        <div><dt>Presentación</dt><dd>Cubeta de 19 L</dd></div>
+        <div><dt>Usos</dt><dd id="vistaUsos"></dd></div>
+      </dl>
+      <a class="btn btn--sol btn--grande" id="vistaCotizar" href="#" target="_blank" rel="noopener">Cotizar por WhatsApp <span aria-hidden="true">→</span></a>
+      <p class="vista__nota">Precios de mayoreo a solicitud. Ficha técnica y hoja de seguridad, próximamente.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FOOTER (mismo que el Inicio) ============ -->
+<footer class="footer">
+  <div class="greca-fondo greca-fondo--footer" aria-hidden="true"></div>
+
+  <div class="footer__der">
+    <form class="footer__form" id="footerForm" novalidate>
+      <label class="footer__tit" for="footerTel">¿Quieres vender MAYA? Recibe precios de mayoreo por WhatsApp</label>
+      <div class="footer__campo">
+        <input id="footerTel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="Tu WhatsApp">
+        <button type="submit">Enviar</button>
+      </div>
+      <p class="footer__nota">Al enviar tu número aceptas que te contactemos por WhatsApp y nuestro <a href="#" data-pronto>aviso de privacidad</a>.</p>
+    </form>
+
+    <nav class="footer__cols" aria-label="Pie de página">
+      <div><p class="footer__tit">Nuestra marca</p><a href="index.html#marca">Nosotros</a><a href="index.html#obra">De la planta a tu mostrador</a><a href="index.html#por-que">Por qué MAYA</a><a href="#" data-pronto>Instagram</a></div>
+      <div><p class="footer__tit">Productos</p><a href="catalogo.html?familia=vinilicas#productos" data-familia="vinilicas">Vinílicas</a><a href="catalogo.html?familia=secado-rapido#productos" data-familia="secado-rapido">Esmaltes secado rápido</a><a href="catalogo.html?familia=secado-normal#productos" data-familia="secado-normal">Esmaltes secado normal</a><a href="#" data-pronto>Fichas técnicas</a></div>
+      <div><p class="footer__tit">Ayuda</p><a href="index.html#cotiza">Cotiza</a><a href="index.html#cotiza">Distribuidores</a><a href="#" data-pronto>Preguntas frecuentes</a><a href="index.html#cotiza">Contacto</a></div>
+    </nav>
+
+    <p class="footer__legal"><a href="#" data-pronto>Aviso de privacidad</a><span aria-hidden="true">•</span><a href="#" data-pronto>Términos y condiciones</a><span aria-hidden="true">•</span><span>© 2026 MAYA Pinturas</span></p>
+  </div>
+
+  <img class="footer__maya" src="assets/svg/logo-tipografico.svg" alt="MAYA Pinturas">
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/productos.js?v=202611301240"></script>
+<script src="js/labels-catalogo.js?v=202611301240"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/catalogo.js?v=202611301240"></script>
+</body>
+</html>
