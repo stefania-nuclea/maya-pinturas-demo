@@ -1,9 +1,10 @@
 /* =========================================================
    MAYA Pinturas · Página de Catálogo
-   - Hero: 3 cubetas 3D (una por familia) agrupadas al centro que se separan
-     hacia la derecha, flotando, mientras aparece el texto (ref. Aesop).
-   - Grilla: filtros por familia (con contador) y por uso (provisorio),
-     buscador, orden y vista rápida con "Cotizar por WhatsApp".
+   - Hero: foto a sangre con titular letra por letra (igual que el Inicio).
+   - Grilla: agrupada por familia (subtítulos), filtros por familia y por uso
+     (provisorio), buscador, orden, quitar filtros y vista rápida.
+   - Pedido: carrito para cotizar varios productos juntos por WhatsApp.
+     Se guarda en este navegador (localStorage); la card en el pedido se pinta de Sol.
    - ?familia=vinilicas|secado-rapido|secado-normal llega ya filtrado.
    ========================================================= */
 (function () {
@@ -12,9 +13,10 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var WHATSAPP = '523331606585'; // provisorio: teléfono de planta hasta confirmar el número de ventas
   var PRODUCTOS = window.MAYA_PRODUCTOS || [], FAMILIAS = window.MAYA_FAMILIAS || {}, USOS = window.MAYA_USOS || [];
+  var DESC = { 'vinilicas': 'Base agua', 'secado-rapido': 'Base aceite · listos en horas', 'secado-normal': 'Base aceite · máxima resistencia' };
+  var porId = {}; PRODUCTOS.forEach(function (p) { porId[p.id] = p; });
 
   /* ---------- Toast y enlaces "próximamente" ---------- */
   var toastEl = $('#toast'), toastT;
@@ -26,25 +28,36 @@
     a.addEventListener('click', function (e) { e.preventDefault(); toast('Esta sección llega en la siguiente fase del prototipo.'); });
   });
 
-  /* ---------- Menú (en esta página siempre sólido) ---------- */
-  var nav = $('#nav'), burger = $('#burger');
+  /* ---------- Menú: transparente sobre el hero, sólido después ---------- */
+  var nav = $('#nav'), burger = $('#burger'), hero = $('#catHero');
+  function navEstado() { nav.classList.toggle('is-solida', window.scrollY > hero.offsetHeight - nav.offsetHeight - 10); }
+  window.addEventListener('scroll', navEstado, { passive: true });
+  navEstado();
   burger.addEventListener('click', function () {
     var abierto = nav.classList.toggle('menu-abierto');
     burger.setAttribute('aria-expanded', abierto);
     burger.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
   });
 
+  /* ---------- Hero: titular letra por letra ---------- */
+  $$('[data-split] .hero__linea').forEach(function (linea) {
+    var txt = linea.textContent; linea.textContent = ''; linea.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < txt.length; i++) {
+      var s = document.createElement('span'); s.className = 'letra'; s.textContent = txt[i];
+      s.style.animationDelay = (0.25 + i * 0.045) + 's'; linea.appendChild(s);
+    }
+  });
+
   /* ---------- Scroll suave (Lenis) ---------- */
   var lenis = null;
   if (window.Lenis && !reduce) {
-    lenis = new window.Lenis({ duration: 1.15, smoothWheel: true });
+    lenis = window.mayaLenis = new window.Lenis({ duration: 1.15, smoothWheel: true });
     (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
   }
   function irA(destino) {
     if (lenis) lenis.scrollTo(destino, { offset: -70 });
     else destino.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }
-  $('#catVer').addEventListener('click', function (e) { e.preventDefault(); irA($('#productos')); });
 
   /* ---------- Footer: WhatsApp ---------- */
   $('#footerForm').addEventListener('submit', function (e) {
@@ -54,26 +67,54 @@
     window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent('Hola, quiero vender MAYA. Me interesa recibir precios de mayoreo. Mi WhatsApp es ' + tel + '.'), '_blank', 'noopener');
   });
 
-  /* =========================================================
-     GRILLA: filtros, buscador, orden
-     ========================================================= */
-  var grilla = $('#grilla'), vacio = $('#vacio'), vivo = $('#catVivo');
-  var elFam = $('#filtroFamilia'), elUso = $('#filtroUso'), buscar = $('#buscar'), ordenBtn = $('#orden'), ordenTxt = $('#ordenTxt');
-  var estado = { familia: 'todos', usos: [], q: '', orden: 'familia' };
-
-  var param = new URLSearchParams(location.search).get('familia');
-  if (param && FAMILIAS[param]) estado.familia = param;
-
   var normal = function (s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
   function nombreCompleto(p) {
     return p.familia === 'vinilicas' ? p.nombre : p.nombre + ' · ' + (p.familia === 'secado-rapido' ? 'Secado rápido' : 'Secado normal');
   }
 
-  // Pestañas de familia con contador (como "SHOW ALL ⁷⁶" de la referencia)
-  var pestanas = [{ id: 'todos', nombre: 'Todos' }].concat(Object.keys(FAMILIAS).map(function (k) {
+  /* =========================================================
+     PEDIDO (carrito)
+     ========================================================= */
+  var CLAVE = 'maya-pedido';
+  var pedido = {};
+  try { pedido = JSON.parse(localStorage.getItem(CLAVE) || '{}') || {}; } catch (e) { pedido = {}; }
+  Object.keys(pedido).forEach(function (id) { if (!porId[id] || !(pedido[id] > 0)) delete pedido[id]; });
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(pedido)); } catch (e) { /* sin almacenamiento: vive en la sesión */ } }
+  var limpiaCant = function (v) { v = parseInt(v, 10); return isNaN(v) ? 1 : Math.max(1, Math.min(9999, v)); };
+  function totalCubetas() { return Object.keys(pedido).reduce(function (s, id) { return s + pedido[id]; }, 0); }
+
+  var pedidoN = $('#pedidoN'), btnPedido = $('#abrirPedido');
+  function cambioPedido(animar) {
+    guardar();
+    var n = Object.keys(pedido).length;
+    pedidoN.textContent = n;
+    btnPedido.setAttribute('aria-label', 'Mi pedido, ' + n + (n === 1 ? ' producto' : ' productos'));
+    if (animar) { btnPedido.classList.remove('late'); void btnPedido.offsetWidth; btnPedido.classList.add('late'); }
+    // estado de las cards sin repintar la grilla
+    $$('.cprod', grilla).forEach(function (c) { pintarCard(c); });
+    pintarPedido();
+  }
+  function alternar(id) {
+    var p = porId[id];
+    if (pedido[id]) { delete pedido[id]; toast(nombreCompleto(p) + ' salió de tu pedido.'); }
+    else { pedido[id] = 1; toast(nombreCompleto(p) + ' se agregó a tu pedido.'); }
+    cambioPedido(true);
+  }
+
+  /* =========================================================
+     GRILLA: filtros, buscador, orden
+     ========================================================= */
+  var grilla = $('#grilla'), vacio = $('#vacio'), vivo = $('#catVivo');
+  var elFam = $('#filtroFamilia'), elUso = $('#filtroUso'), buscar = $('#buscar'), ordenTxt = $('#ordenTxt'), quitar = $('#quitarFiltros');
+  var estado = { familia: 'todos', usos: [], q: '', orden: 'familia' };
+
+  var param = new URLSearchParams(location.search).get('familia');
+  if (param && FAMILIAS[param]) estado.familia = param;
+
+  // Pestañas de familia con contador
+  [{ id: 'todos', nombre: 'Todos' }].concat(Object.keys(FAMILIAS).map(function (k) {
     return { id: k, nombre: FAMILIAS[k].nombre.replace('Esmaltes ', '') };
-  }));
-  pestanas.forEach(function (f) {
+  })).forEach(function (f) {
     var n = f.id === 'todos' ? PRODUCTOS.length : PRODUCTOS.filter(function (p) { return p.familia === f.id; }).length;
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'cat__filtro'; b.setAttribute('role', 'tab'); b.dataset.familia = f.id;
@@ -82,10 +123,10 @@
     elFam.appendChild(b);
   });
 
-  // Filtro de uso (provisorio), escrito con barra: /Interior /Exterior…
+  // Filtro de uso (provisorio) en botones
   USOS.forEach(function (u) {
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'cat__uso'; b.textContent = '/' + u; b.setAttribute('aria-pressed', 'false');
+    b.type = 'button'; b.className = 'cat__uso'; b.textContent = u; b.dataset.uso = u; b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', function () {
       var i = estado.usos.indexOf(u);
       if (i === -1) estado.usos.push(u); else estado.usos.splice(i, 1);
@@ -95,14 +136,16 @@
   });
 
   buscar.addEventListener('input', function () { estado.q = buscar.value; pintar(); });
-  ordenBtn.addEventListener('click', function () {
+  $('#orden').addEventListener('click', function () {
     estado.orden = estado.orden === 'familia' ? 'az' : 'familia';
     ordenTxt.textContent = estado.orden === 'familia' ? 'Por familia' : 'A–Z';
     pintar();
   });
-  $('#limpiar').addEventListener('click', function () {
+  function limpiarFiltros() {
     estado = { familia: 'todos', usos: [], q: '', orden: estado.orden }; buscar.value = ''; actualizarURL(); pintar();
-  });
+  }
+  $('#limpiar').addEventListener('click', limpiarFiltros);
+  quitar.addEventListener('click', function () { limpiarFiltros(); toast('Filtros quitados: ves los 16 productos.'); });
 
   function actualizarURL() {
     var url = estado.familia === 'todos' ? location.pathname : location.pathname + '?familia=' + estado.familia;
@@ -124,42 +167,91 @@
     return lista;
   }
 
+  function card(p, i, conFamilia) {
+    var fam = conFamilia ? '<span class="cprod__fam">' + FAMILIAS[p.familia].nombre + '</span>' : '';
+    return '<article class="cprod" data-id="' + p.id + '" style="animation-delay:' + Math.min(i, 8) * 40 + 'ms">' +
+      '<button class="cprod__abrir" type="button" aria-label="Ver detalle de ' + nombreCompleto(p) + '">' +
+        '<span class="cprod__img"><img src="assets/img/cat/' + p.id + '-frontal.jpg" alt="" loading="lazy"></span>' +
+        fam + '<span class="cprod__nombre">' + p.nombre + '</span>' +
+        '<span class="cprod__sub">' + p.sub + '</span>' +
+      '</button>' +
+      '<button class="cprod__agregar" type="button" aria-pressed="false"></button>' +
+    '</article>';
+  }
+  function pintarCard(c) {
+    var p = porId[c.dataset.id], en = !!pedido[p.id], b = $('.cprod__agregar', c);
+    c.classList.toggle('en-pedido', en);
+    b.setAttribute('aria-pressed', en ? 'true' : 'false');
+    b.setAttribute('aria-label', (en ? 'Quitar ' : 'Agregar ') + nombreCompleto(p) + (en ? ' del pedido' : ' al pedido'));
+    b.innerHTML = en ? '<span aria-hidden="true">✓</span> En tu pedido' : '<span aria-hidden="true">+</span> Agregar al pedido';
+  }
+
   function pintar() {
     $$('.cat__filtro', elFam).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.familia === estado.familia ? 'true' : 'false'); });
-    $$('.cat__uso', elUso).forEach(function (b) { b.setAttribute('aria-pressed', estado.usos.indexOf(b.textContent.slice(1)) !== -1 ? 'true' : 'false'); });
-    var lista = filtrados();
-    grilla.innerHTML = lista.map(function (p, i) {
-      return '<button class="cprod" type="button" data-id="' + p.id + '" style="animation-delay:' + Math.min(i, 8) * 40 + 'ms">' +
-        '<span class="cprod__tag">' + FAMILIAS[p.familia].tag + '</span>' +
-        '<span class="cprod__img"><img src="assets/img/cat/' + p.id + '-frontal.jpg" alt="Cubeta de 19 L de ' + nombreCompleto(p) + '" loading="lazy"></span>' +
-        '<span class="cprod__pie"><span class="cprod__nombre">' + p.nombre + '</span>' +
-        '<span class="cprod__dato"><span class="l19">19 L</span><span class="ver" aria-hidden="true">Ver detalle →</span></span></span>' +
-        '</button>';
-    }).join('');
+    $$('.cat__uso', elUso).forEach(function (b) { b.setAttribute('aria-pressed', estado.usos.indexOf(b.dataset.uso) !== -1 ? 'true' : 'false'); });
+    var activos = (estado.familia !== 'todos' ? 1 : 0) + estado.usos.length + (estado.q.trim() ? 1 : 0);
+    quitar.disabled = !activos;
+    quitar.innerHTML = 'Quitar filtros' + (activos ? ' (' + activos + ')' : '') + ' <span aria-hidden="true">×</span>';
+
+    var lista = filtrados(), html = '';
+    if (estado.orden === 'familia') {
+      var i = 0;
+      Object.keys(FAMILIAS).forEach(function (k) {
+        var grupo = lista.filter(function (p) { return p.familia === k; });
+        if (!grupo.length) return;
+        html += '<section class="cat__grupo" aria-labelledby="grupo-' + k + '">' +
+          '<header class="cat__grupo-cab"><h3 class="cat__grupo-tit" id="grupo-' + k + '">' + FAMILIAS[k].nombre + '</h3>' +
+          '<span class="cat__grupo-desc"><b>' + DESC[k] + '</b> · ' + grupo.length + (grupo.length === 1 ? ' producto' : ' productos') + '</span></header>' +
+          '<div class="cat__grilla">' + grupo.map(function (p) { return card(p, i++, false); }).join('') + '</div></section>';
+      });
+    } else {
+      html = '<div class="cat__grilla">' + lista.map(function (p, i) { return card(p, i, true); }).join('') + '</div>';
+    }
+    grilla.innerHTML = html;
+    $$('.cprod', grilla).forEach(pintarCard);
     vacio.hidden = lista.length > 0;
     vivo.textContent = lista.length + (lista.length === 1 ? ' producto' : ' productos');
   }
   grilla.addEventListener('click', function (e) {
-    var card = e.target.closest('.cprod');
-    if (card) abrirVista(card.dataset.id, card);
+    var c = e.target.closest('.cprod'); if (!c) return;
+    if (e.target.closest('.cprod__agregar')) alternar(c.dataset.id);
+    else if (e.target.closest('.cprod__abrir')) abrirVista(c.dataset.id, $('.cprod__abrir', c));
   });
-  pintar();
-
-  // Si llega filtrado desde el Inicio, el botón del hero lo dice
-  if (estado.familia !== 'todos') {
-    $('#catVer').innerHTML = 'Ver ' + FAMILIAS[estado.familia].nombre.toLowerCase() + ' <span aria-hidden="true">↓</span>';
-  }
 
   /* =========================================================
-     VISTA RÁPIDA
+     Diálogos (vista rápida y pedido): foco atrapado, Esc, scroll bloqueado
      ========================================================= */
-  var vista = $('#vista'), vImg = $('#vistaImg'), vMinis = $('#vistaMinis'), origen = null;
+  var abierto = null, origen = null;
+  function abrirDialogo(el, foco, desde) {
+    if (abierto) cerrarDialogo(true);
+    abierto = el; origen = desde || document.activeElement;
+    el.hidden = false; document.body.classList.add('con-vista'); if (lenis) lenis.stop();
+    foco.focus();
+  }
+  function cerrarDialogo(sinFoco) {
+    if (!abierto) return;
+    abierto.hidden = true; abierto = null;
+    document.body.classList.remove('con-vista'); if (lenis) lenis.start();
+    if (!sinFoco && origen && document.contains(origen)) origen.focus();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!abierto) return;
+    if (e.key === 'Escape') cerrarDialogo();
+    if (e.key === 'Tab') {
+      var f = $$('button:not([disabled]), a[href], input', abierto).filter(function (x) { return x.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  /* ---------- Vista rápida ---------- */
+  var vista = $('#vista'), vImg = $('#vistaImg'), vMinis = $('#vistaMinis'), vCant = $('#vistaCant'), vAgregar = $('#vistaAgregar'), actual = null;
   var VISTAS = [['frontal', 'Frente'], ['izq', 'Lateral izquierdo'], ['der', 'Lateral derecho']];
 
   function abrirVista(id, desde) {
-    var p = PRODUCTOS.filter(function (x) { return x.id === id; })[0];
-    if (!p) return;
-    origen = desde || null;
+    var p = porId[id]; if (!p) return;
+    actual = p;
     $('#vistaFamilia').textContent = FAMILIAS[p.familia].tag;
     $('#vistaNombre').textContent = nombreCompleto(p);
     $('#vistaSub').textContent = p.sub;
@@ -167,153 +259,88 @@
     $('#vistaUsos').textContent = p.usos.join(', ') + ' (provisorio)';
     var msg = 'Hola, quiero cotizar ' + nombreCompleto(p) + ' (' + FAMILIAS[p.familia].nombre + ') en cubeta de 19 L.';
     $('#vistaCotizar').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
+    vCant.value = pedido[id] || 1;
+    vAgregar.textContent = pedido[id] ? 'Actualizar pedido' : 'Agregar al pedido';
     vMinis.innerHTML = VISTAS.map(function (v, i) {
       return '<button type="button" data-v="' + v[0] + '" aria-pressed="' + (i === 0) + '" aria-label="' + v[1] + '">' +
         '<img src="assets/img/cat/' + p.id + '-' + v[0] + '.jpg" alt=""></button>';
     }).join('');
     vImg.src = 'assets/img/cat/' + p.id + '-frontal.jpg';
     vImg.alt = 'Cubeta de 19 L de ' + nombreCompleto(p) + ', frente';
-    vMinis.onclick = function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      $$('button', vMinis).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      vImg.src = 'assets/img/cat/' + p.id + '-' + b.dataset.v + '.jpg';
-      vImg.alt = 'Cubeta de 19 L de ' + nombreCompleto(p) + ', ' + b.getAttribute('aria-label').toLowerCase();
-    };
-    vista.hidden = false;
-    document.body.classList.add('con-vista');
-    if (lenis) lenis.stop();
-    $('.vista__cerrar', vista).focus();
+    abrirDialogo(vista, $('.vista__cerrar', vista), desde);
   }
-  function cerrarVista() {
-    if (vista.hidden) return;
-    vista.hidden = true;
-    document.body.classList.remove('con-vista');
-    if (lenis) lenis.start();
-    if (origen) origen.focus();
-  }
-  vista.addEventListener('click', function (e) { if (e.target.closest('[data-cerrar]')) cerrarVista(); });
-  document.addEventListener('keydown', function (e) {
-    if (vista.hidden) return;
-    if (e.key === 'Escape') cerrarVista();
-    if (e.key === 'Tab') { // foco dentro de la vista
-      var f = $$('button, a[href]', vista).filter(function (x) { return x.offsetParent !== null; });
-      if (!f.length) return;
-      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
-      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
-    }
+  vMinis.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !actual) return;
+    $$('button', vMinis).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    vImg.src = 'assets/img/cat/' + actual.id + '-' + b.dataset.v + '.jpg';
+    vImg.alt = 'Cubeta de 19 L de ' + nombreCompleto(actual) + ', ' + b.getAttribute('aria-label').toLowerCase();
+  });
+  vista.addEventListener('click', function (e) {
+    if (e.target.closest('[data-cerrar]')) { cerrarDialogo(); return; }
+    var paso = e.target.closest('[data-paso]');
+    if (paso) vCant.value = limpiaCant(+vCant.value + +paso.dataset.paso);
+  });
+  vCant.addEventListener('change', function () { vCant.value = limpiaCant(vCant.value); });
+  vAgregar.addEventListener('click', function () {
+    var n = limpiaCant(vCant.value), habia = !!pedido[actual.id];
+    pedido[actual.id] = n;
+    cambioPedido(true);
+    toast(n + (n === 1 ? ' cubeta' : ' cubetas') + ' de ' + nombreCompleto(actual) + (habia ? ' en tu pedido.' : ' agregadas a tu pedido.'));
+    cerrarDialogo();
   });
 
-  /* =========================================================
-     HERO 3D: tres cubetas (MAYAVIN, BRILLANTE secado rápido, BARNIZ secado normal)
-     Arrancan agrupadas al centro y se separan hacia la derecha flotando;
-     el texto aparece a la izquierda. Después quedan flotando suavemente.
-     ========================================================= */
-  (function () {
-    var hero = $('#catHero'), canvas = $('#catCanvas');
-    var mostrarTexto = function () { hero.classList.add('entra'); };
-    var ok = !!(window.THREE && window.MAYA_LABELS_CAT);
-    if (ok) { try { var c = document.createElement('canvas'); ok = !!(c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { ok = false; } }
-    if (!ok) { hero.classList.add('sin-3d'); mostrarTexto(); return; }
-
-    var T = window.THREE;
-    var renderer = new T.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    renderer.outputEncoding = T.sRGBEncoding;
-    var scene = new T.Scene();
-    var camara = new T.PerspectiveCamera(28, 1, 0.1, 100);
-    scene.add(new T.HemisphereLight(0xffffff, 0x8a8478, 0.95));
-    var key = new T.DirectionalLight(0xffffff, 0.85); key.position.set(-4, 5, 6); scene.add(key);
-    var rim = new T.DirectionalLight(0xffffff, 0.4); rim.position.set(5, 2, -4); scene.add(rim);
-
-    var H = 2.3, R_TOP = 1.0, R_BOT = 0.88, Y0 = -H / 2;
-    function radio(y) { return R_BOT + ((y - Y0) / H) * (R_TOP - R_BOT); }
-    var plastico = new T.MeshStandardMaterial({ color: 0xf4f4f1, roughness: 0.42, metalness: 0, side: T.DoubleSide });
-    var metal = new T.MeshStandardMaterial({ color: 0xc9c9c9, roughness: 0.3, metalness: 0.55 });
-    var FRENTE = 0.47;
-
-    // Misma cubeta que la sección de Vinílicas del Inicio
-    function crearCubeta(etiqueta, colorTapa) {
-      var g = new T.Group();
-      var tapaMat = new T.MeshStandardMaterial({ color: new T.Color(colorTapa).convertSRGBToLinear(), roughness: 0.4 });
-      g.add(new T.Mesh(new T.CylinderGeometry(R_TOP, R_BOT, H, 96, 1, true), plastico));
-      var fondo = new T.Mesh(new T.CircleGeometry(R_BOT, 64), plastico); fondo.rotation.x = Math.PI / 2; fondo.position.y = Y0; g.add(fondo);
-      [[H / 2 - 0.02, 0.05], [0.9, 0.035], [0.72, 0.035]].forEach(function (a) {
-        var t = new T.Mesh(new T.TorusGeometry(radio(a[0]) + 0.005, a[1], 12, 120), plastico); t.rotation.x = Math.PI / 2; t.position.y = a[0]; g.add(t);
-      });
-      var tapa = new T.Mesh(new T.CylinderGeometry(1.05, 1.05, 0.16, 96), tapaMat); tapa.position.y = H / 2 + 0.07; g.add(tapa);
-      var borde = new T.Mesh(new T.TorusGeometry(1.05, 0.04, 10, 120), tapaMat); borde.rotation.x = Math.PI / 2; borde.position.y = H / 2; g.add(borde);
-      var pts = [];
-      for (var i = 0; i <= 40; i++) { var a = Math.PI * i / 40; pts.push(new T.Vector3(Math.cos(a) * 1.08, 0.84 + Math.sin(a) * 1.12, 0)); }
-      g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 80, 0.022, 8), metal));
-      var agarre = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.6, 24), tapaMat); agarre.rotation.z = Math.PI / 2; agarre.position.y = 0.84 + 1.12; g.add(agarre);
-      [-1, 1].forEach(function (l) { var o = new T.Mesh(new T.BoxGeometry(0.06, 0.22, 0.16), plastico); o.position.set(l * 1.0, 0.84, 0); g.add(o); });
-      var img = new Image(), tex = new T.Texture(img);
-      tex.wrapS = T.RepeatWrapping; tex.offset.x = FRENTE; tex.encoding = T.sRGBEncoding;
-      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      img.onload = function () { tex.needsUpdate = true; };
-      img.src = window.MAYA_LABELS_CAT[etiqueta];
-      var etq = new T.Mesh(new T.CylinderGeometry(radio(0.55) + 0.006, radio(-1.0) + 0.006, 1.55, 160, 1, true), new T.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
-      etq.position.y = (0.55 - 1.0) / 2; g.add(etq);
-      return g;
+  /* ---------- Panel del pedido ---------- */
+  var elPedido = $('#pedido'), pLista = $('#pedidoLista'), pVacio = $('#pedidoVacio'), pPie = $('#pedidoPie');
+  function pintarPedido() {
+    var ids = Object.keys(pedido).sort();
+    pVacio.hidden = ids.length > 0; pPie.hidden = !ids.length; pLista.hidden = !ids.length;
+    pLista.innerHTML = ids.map(function (id) {
+      var p = porId[id];
+      return '<li class="pedido__item" data-id="' + id + '">' +
+        '<img src="assets/img/cat/' + id + '-frontal.jpg" alt="">' +
+        '<div><p class="pedido__nombre">' + p.nombre + '</p><p class="pedido__fam">' + FAMILIAS[p.familia].nombre + ' · 19 L</p>' +
+        '<button class="pedido__quitar" type="button" data-quitar aria-label="Quitar ' + nombreCompleto(p) + ' del pedido">Quitar</button></div>' +
+        '<div class="cantidad cantidad--chica" role="group" aria-label="Cubetas de ' + nombreCompleto(p) + '">' +
+          '<button type="button" data-paso="-1" aria-label="Una cubeta menos">−</button>' +
+          '<input type="number" inputmode="numeric" min="1" max="9999" value="' + pedido[id] + '" aria-label="Cubetas">' +
+          '<button type="button" data-paso="1" aria-label="Una cubeta más">+</button></div>' +
+      '</li>';
+    }).join('');
+    var t = totalCubetas();
+    $('#pedidoTotal').textContent = t + (t === 1 ? ' cubeta' : ' cubetas') + ' de 19 L';
+    var lineas = ids.map(function (id) { var p = porId[id]; return '• ' + pedido[id] + ' × ' + nombreCompleto(p) + ' (' + FAMILIAS[p.familia].nombre + '), cubeta 19 L'; });
+    var msg = 'Hola, quiero cotizar este pedido de MAYA Pinturas:\n' + lineas.join('\n') + '\nTotal: ' + t + ' cubetas.';
+    $('#pedidoEnviar').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg);
+  }
+  btnPedido.addEventListener('click', function () {
+    nav.classList.remove('menu-abierto');
+    abrirDialogo(elPedido, $('.pedido__cerrar', elPedido), btnPedido);
+  });
+  elPedido.addEventListener('click', function (e) {
+    if (e.target.closest('[data-cerrar-pedido]')) {
+      var irAProductos = e.target.closest('.btn');
+      cerrarDialogo(); if (irAProductos) irA($('#productos'));
+      return;
     }
-
-    // Orden y pose final de cada cubeta (x, y, z, giro, escala): composición tipo bodegón
-    var DEF = [
-      { etq: 'mayavin',      tapa: '#12643C', fin: [-1.55, -0.12, 0.35, -0.38, 0.96] },
-      { etq: 'brillante-sr', tapa: '#962338', fin: [0.15, 0.28, -0.75, 0.12, 1.04] },
-      { etq: 'barniz-sn',    tapa: '#3E2C17', fin: [1.75, -0.18, 0.15, 0.42, 0.9] }
-    ];
-    var conjunto = new T.Group(); scene.add(conjunto);
-    var cubetas = DEF.map(function (d) { var c = crearCubeta(d.etq, d.tapa); conjunto.add(c); return c; });
-
-    var movil = false, base = { x: 2.35, y: -0.05, s: 0.78 };
-    function medir() {
-      var w = hero.clientWidth, h = hero.clientHeight;
-      renderer.setSize(w, h, false);
-      camara.aspect = w / h;
-      movil = w < 860;
-      var mitad = Math.tan(T.MathUtils.degToRad(camara.fov / 2));
-      var visH = movil ? 7.2 : 6.2;
-      camara.position.set(0, 0.6, visH / (2 * mitad));
-      camara.lookAt(0, 0.25, 0);
-      camara.updateProjectionMatrix();
-      // escritorio: a la derecha; mobile: arriba, centradas y más chicas
-      base = movil ? { x: 0, y: 1.05, s: 0.52 } : { x: Math.min(2.1, 1.95 * camara.aspect / 1.6), y: -0.05, s: 0.74 };
+    var item = e.target.closest('.pedido__item'); if (!item) return;
+    var id = item.dataset.id;
+    if (e.target.closest('[data-quitar]')) { delete pedido[id]; cambioPedido(); $('.pedido__cerrar', elPedido).focus(); return; }
+    var paso = e.target.closest('[data-paso]');
+    if (paso) {
+      var n = pedido[id] + +paso.dataset.paso;
+      if (n < 1) return;
+      pedido[id] = limpiaCant(n); cambioPedido();
+      var b = $('.pedido__item[data-id="' + id + '"] [data-paso="' + paso.dataset.paso + '"]', elPedido); if (b) b.focus();
     }
-    medir();
-    window.addEventListener('resize', medir);
+  });
+  elPedido.addEventListener('change', function (e) {
+    var item = e.target.closest('.pedido__item'); if (!item || e.target.tagName !== 'INPUT') return;
+    pedido[item.dataset.id] = limpiaCant(e.target.value); cambioPedido();
+  });
+  $('#pedidoVaciar').addEventListener('click', function () {
+    pedido = {}; cambioPedido(); toast('Vaciaste tu pedido.'); $('.pedido__cerrar', elPedido).focus();
+  });
 
-    var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-    var t0 = performance.now(), textoMostrado = false, visible = true;
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) loop(); }).observe(hero);
-
-    function frame(ahora) {
-      var t = (ahora - t0) / 1000;
-      // 0–0.5 s: agrupadas al centro; 0.5–2.1 s: se separan hacia su lugar
-      var p = reduce ? 1 : ease(clamp((t - 0.5) / 1.6, 0, 1));
-      if (!textoMostrado && (reduce || t > 1.1)) { textoMostrado = true; mostrarTexto(); }
-      var entrada = reduce ? 1 : ease(clamp(t / 0.7, 0, 1)); // subida inicial
-      conjunto.position.set(base.x * p, base.y + (1 - entrada) * -0.6, 0);
-      conjunto.scale.setScalar(base.s * (0.92 + 0.08 * p));
-      cubetas.forEach(function (c, i) {
-        var f = DEF[i].fin;
-        var flota = reduce ? 0 : Math.sin(t * 0.9 + i * 1.7) * 0.06;
-        c.position.set(f[0] * (0.45 + 0.55 * p), f[1] * p + flota, f[2]);
-        c.rotation.y = f[3] * p + (reduce ? 0 : Math.sin(t * 0.35 + i) * 0.06);
-        c.scale.setScalar(f[4]);
-      });
-      renderer.render(scene, camara);
-    }
-    var corriendo = false;
-    function loop() {
-      if (corriendo) return; corriendo = true;
-      (function tick(ahora) {
-        if (!visible) { corriendo = false; return; }
-        frame(ahora || performance.now());
-        if (reduce && textoMostrado) { corriendo = false; return; }
-        requestAnimationFrame(tick);
-      })(performance.now());
-    }
-    loop();
-  })();
+  pintar();
+  cambioPedido(false);
 })();

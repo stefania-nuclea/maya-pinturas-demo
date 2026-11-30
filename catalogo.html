@@ -4,20 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catálogo · MAYA Pinturas</title>
-  <meta name="description" content="Catálogo de MAYA Pinturas: 16 productos en 3 familias (vinílicas y esmaltes de secado rápido y normal), en cubeta de 19 L. Cotiza al mayoreo por WhatsApp.">
+  <meta name="description" content="Catálogo de MAYA Pinturas: 16 productos en 3 familias (vinílicas y esmaltes de secado rápido y normal), en cubeta de 19 L. Arma tu pedido y cotiza al mayoreo por WhatsApp.">
   <link rel="icon" href="assets/svg/isotipo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Asap:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=202611301241">
-  <link rel="stylesheet" href="css/catalogo.css?v=202611301241">
+  <link rel="stylesheet" href="css/styles.css?v=202611301530">
+  <link rel="stylesheet" href="css/catalogo.css?v=202611301530">
 </head>
 <body class="pag-catalogo">
 
 <a class="skip" href="#productos">Saltar a los productos</a>
 
-<!-- ============ NAVBAR FIJA (misma que el Inicio) ============ -->
-<header class="nav is-solida" id="nav">
+<!-- ============ NAVBAR FIJA (misma que el Inicio + botón de pedido) ============ -->
+<header class="nav" id="nav">
   <a class="nav__logo" href="index.html" aria-label="MAYA Pinturas, ir al inicio">
     <img class="nav__logo-claro" src="assets/svg/logo-claro.svg" alt="MAYA Pinturas">
     <img class="nav__logo-oscuro" src="assets/svg/logo-oscuro.svg" alt="" aria-hidden="true">
@@ -29,6 +29,11 @@
     <a href="index.html#por-que">Distribuidores</a>
     <a href="index.html#cotiza">Contacto</a>
   </nav>
+  <button class="nav__pedido" id="abrirPedido" type="button" aria-haspopup="dialog" aria-controls="pedido">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1.2 10.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8L5 9Z"/><path d="M4 9h16M8.5 9a3.5 3.5 0 0 1 7 0"/></svg>
+    <span class="nav__pedido-txt">Mi pedido</span>
+    <span class="nav__pedido-n" id="pedidoN">0</span>
+  </button>
   <a class="btn btn--sol nav__cta" href="index.html#cotiza">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
     Cotiza por WhatsApp
@@ -38,22 +43,14 @@
 
 <main>
 
-<!-- ============ HERO: 3 cubetas 3D (una por familia) que se separan y dejan aparecer el texto (ref. Aesop) ============ -->
-<section class="cat-hero" id="catHero" aria-labelledby="catTitulo">
-  <canvas class="cat-hero__canvas" id="catCanvas" aria-hidden="true"></canvas>
-  <div class="cat-hero__fallback" aria-hidden="true">
-    <img src="assets/img/cat/01-frontal.jpg" alt="">
-    <img src="assets/img/cat/12-frontal.jpg" alt="">
-    <img src="assets/img/cat/16-frontal.jpg" alt="">
-  </div>
-  <div class="cat-hero__texto">
-    <h1 class="cat-hero__titulo" id="catTitulo">Catálogo<span class="punto">.</span></h1>
-    <p class="cat-hero__lead">16 productos, 3 familias, hechos en México.</p>
-    <a class="btn btn--sol btn--grande" href="#productos" id="catVer">Ver productos <span aria-hidden="true">↓</span></a>
-  </div>
+<!-- ============ HERO: foto a sangre y titular enorme (igual que el Inicio) ============ -->
+<section class="hero hero--cat" id="catHero" aria-label="Catálogo">
+  <figure class="hero__foto"><img src="assets/img/catalogo-hero.jpg" alt="Anaquel con cubetas MAYA de MAYAVIN, CONTRATO, IMPERMAYA, SUPER MAYA 2000 y RESIDENCIAL"></figure>
+  <p class="hero__bajada">16 productos · 3 familias<span> · </span><br class="sm-only">Hechos en México</p>
+  <h1 class="hero__titulo" data-split aria-label="Catálogo"><span class="hero__linea">Catálogo</span></h1>
 </section>
 
-<!-- ============ GRILLA: filtros, buscador y cards (ref. IKKARI) ============ -->
+<!-- ============ GRILLA: filtros, buscador y cards agrupadas por familia ============ -->
 <section class="cat" id="productos" aria-labelledby="catGrillaTit">
   <div class="cat__wrap">
     <h2 class="cat__titulo" id="catGrillaTit">Productos</h2>
@@ -73,13 +70,16 @@
       </div>
     </div>
 
-    <div class="cat__usos" aria-label="Filtrar por uso">
-      <div id="filtroUso"></div>
-      <span class="cat__nota">Usos provisorios</span>
+    <div class="cat__usos">
+      <div class="cat__usos-lista" id="filtroUso" role="group" aria-label="Filtrar por uso"></div>
+      <div class="cat__usos-der">
+        <span class="cat__nota">Usos provisorios</span>
+        <button class="cat__quitar" id="quitarFiltros" type="button" disabled>Quitar filtros <span aria-hidden="true">×</span></button>
+      </div>
     </div>
 
     <p class="sr-only" id="catVivo" aria-live="polite"></p>
-    <div class="cat__grilla" id="grilla"></div>
+    <div class="cat__lista" id="grilla"></div>
     <p class="cat__vacio" id="vacio" hidden>No encontramos productos con esos filtros. <button type="button" id="limpiar">Ver todos</button></p>
   </div>
 </section>
@@ -104,10 +104,42 @@
         <div><dt>Presentación</dt><dd>Cubeta de 19 L</dd></div>
         <div><dt>Usos</dt><dd id="vistaUsos"></dd></div>
       </dl>
-      <a class="btn btn--sol btn--grande" id="vistaCotizar" href="#" target="_blank" rel="noopener">Cotizar por WhatsApp <span aria-hidden="true">→</span></a>
+      <div class="vista__accion">
+        <div class="cantidad" role="group" aria-label="Cantidad de cubetas">
+          <button type="button" data-paso="-1" aria-label="Una cubeta menos">−</button>
+          <input id="vistaCant" type="number" inputmode="numeric" min="1" max="9999" value="1" aria-label="Cubetas">
+          <button type="button" data-paso="1" aria-label="Una cubeta más">+</button>
+        </div>
+        <button class="btn btn--sol btn--grande" id="vistaAgregar" type="button">Agregar al pedido</button>
+      </div>
+      <a class="vista__solo link-flecha" id="vistaCotizar" href="#" target="_blank" rel="noopener">O cotiza solo este por WhatsApp <span aria-hidden="true">→</span></a>
       <p class="vista__nota">Precios de mayoreo a solicitud. Ficha técnica y hoja de seguridad, próximamente.</p>
     </div>
   </div>
+</div>
+
+<!-- ============ PEDIDO (carrito para cotizar varios productos juntos) ============ -->
+<div class="pedido" id="pedido" hidden>
+  <div class="pedido__fondo" data-cerrar-pedido></div>
+  <aside class="pedido__panel" role="dialog" aria-modal="true" aria-labelledby="pedidoTit">
+    <header class="pedido__cab">
+      <h2 class="pedido__tit" id="pedidoTit">Tu pedido</h2>
+      <button class="vista__cerrar pedido__cerrar" type="button" data-cerrar-pedido aria-label="Cerrar pedido">×</button>
+    </header>
+    <ul class="pedido__lista" id="pedidoLista"></ul>
+    <div class="pedido__vacio" id="pedidoVacio">
+      <p><strong>Todavía no agregas productos.</strong></p>
+      <p>Elige las cubetas que necesitas y envía tu pedido completo por WhatsApp para recibir precios de mayoreo.</p>
+      <button class="btn btn--sol" type="button" data-cerrar-pedido>Ver productos</button>
+    </div>
+    <footer class="pedido__pie" id="pedidoPie">
+      <p class="pedido__total"><span>Total</span><strong id="pedidoTotal">0 cubetas</strong></p>
+      <a class="btn btn--sol btn--grande pedido__enviar" id="pedidoEnviar" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+        Cotizar pedido por WhatsApp</a>
+      <p class="pedido__nota">Te respondemos con precios de mayoreo y disponibilidad. <button type="button" id="pedidoVaciar">Vaciar pedido</button></p>
+    </footer>
+  </aside>
 </div>
 
 <!-- ============ FOOTER (mismo que el Inicio) ============ -->
@@ -138,10 +170,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/productos.js?v=202611301241"></script>
-<script src="js/labels-catalogo.js?v=202611301241"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/productos.js?v=202611301530"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="js/catalogo.js?v=202611301241"></script>
+<script src="js/catalogo.js?v=202611301530"></script>
 </body>
 </html>
