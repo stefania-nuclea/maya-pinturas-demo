@@ -9,7 +9,8 @@
 .pag-catalogo { background: var(--blanco); }
 
 /* ---------- Portada: banda chica y simple (texto a la izq., tres cubetas a la der.) ---------- */
-.portada { background: #EFECE6; padding: calc(var(--nav-h) + clamp(40px, 5vw, 72px)) 0 clamp(36px, 4vw, 56px); }
+.portada { padding: var(--nav-h) 0 0; }
+.portada__texto { padding: clamp(32px, 4vw, 56px) 0; }
 .portada__wrap {
   max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter);
   display: grid; grid-template-columns: minmax(280px, .7fr) 1.6fr; align-items: center; gap: 32px;
@@ -19,20 +20,15 @@
   font-size: clamp(44px, 5vw, 76px); line-height: 1; letter-spacing: -.035em;
 }
 .portada__lead { margin: 0; max-width: 22em; text-wrap: pretty; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.5; }
-/* 5 cubetas superpuestas, la del centro adelante y más grande; llegan hasta el borde derecho */
-.portada__cubetas { display: flex; align-items: flex-end; margin-right: calc(-1 * var(--gutter)); }
-/* la cubeta entera (foto + sombra) se multiplica sobre el fondo: el blanco del mockup desaparece y se superponen limpias */
-.portada__cubeta { position: relative; flex: none; width: 27%; min-width: 0; mix-blend-mode: multiply; }
-.portada__cubeta img { display: block; width: 100%; height: auto; }
-/* sombra de apoyo bajo cada cubeta (la base queda al 92% de la foto) */
-.portada__cubeta::after {
-  content: ""; position: absolute; z-index: 1; left: 14%; right: 14%; top: 89%; height: 9%;
-  background: radial-gradient(ellipse at center, rgba(26, 23, 20, .5) 0%, rgba(26, 23, 20, .2) 42%, rgba(26, 23, 20, 0) 70%);
-  mix-blend-mode: multiply;
+/* Foto de las 5 cubetas (fondo gris de estudio). La banda toma el mismo gris en degradado
+   y la foto se funde por los lados, así no se nota el borde en ningún ancho de pantalla. */
+.portada { background: linear-gradient(to bottom, #CCC5C4 var(--nav-h), #E0DAD9 100%); }
+.portada__foto { align-self: end; margin-right: calc(-1 * var(--gutter)); }
+.portada__foto img {
+  display: block; width: 100%; height: auto;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+          mask-image: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
 }
-.portada__cubeta + .portada__cubeta { margin-left: -12%; }
-.portada__cubeta:nth-child(2), .portada__cubeta:nth-child(4) { width: 30%; z-index: 1; }
-.portada__cubeta:nth-child(3) { width: 33%; z-index: 2; }
 
 /* ---------- Botón "Mi pedido" en la navbar ---------- */
 .nav__pedido {
@@ -278,6 +274,8 @@ body.con-vista { overflow: hidden; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
+  .pag-catalogo .nav__cta { white-space: nowrap; }
+  .nav__pedido-txt { display: none; }
   .cat__grilla { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 960px) {
@@ -300,7 +298,9 @@ body.con-vista { overflow: hidden; }
   .cat__buscar input { width: 100%; min-width: 0; }
   .cat__grilla { grid-template-columns: repeat(2, 1fr); }
   .portada__wrap { grid-template-columns: 1fr; gap: 28px; }
-  .portada__cubetas { margin-right: 0; }
+  .portada__texto { padding: 36px 0 0; }
+  .portada__foto { margin: 0 calc(-1 * var(--gutter)); }
+  .portada__foto img { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%); mask-image: linear-gradient(to bottom, transparent 0, #000 14%); }
 }
 @media (max-width: 600px) {
 }
